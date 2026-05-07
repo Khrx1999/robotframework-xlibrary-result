@@ -1,0 +1,69 @@
+# ════════════════════════════════════════════════════════════════════════════
+#  Default Report Configuration — robotframework-xlibrary-result
+#
+#  This file ships inside the installed package and is used as a fallback
+#  when no CONFIG/REPORT_CONFIG/report.yaml is found in the calling project.
+#
+#  HOW TO OVERRIDE
+#  ───────────────
+#  Create your own ``CONFIG/REPORT_CONFIG/report.yaml`` (or pass a config
+#  dict directly to ``Setup Generate HTML Report``) — only the keys you set
+#  override the defaults below.
+# ════════════════════════════════════════════════════════════════════════════
+
+
+# ─── 1. Project / Branding — header information ─────────────────────────────
+project:
+  name:     "Your Project"                              # shown in report header
+  logo:     ""                                          # URL or local path; empty = hide
+  subtitle: "Automated Quality Reporting"               # tagline under name
+
+
+# ─── 2. Tool / Footer — tool branding shown in report footer ────────────────
+tool:
+  name:         "XLibrary Result"
+  abbreviation: "XR"
+  version:      "v1.0.0"
+
+footer:
+  powered_by: "Powered by Robot Framework"
+  copyright:  "© {year} Your Organisation"              # {year} → current year (auto)
+
+
+# ─── 3. Report Behavior ─────────────────────────────────────────────────────
+report:
+  date_format: "%Y-%m-%d %H:%M:%S"
+  auto_open:   false                                    # auto-open in browser after run
+  filename:    "test_result"                            # output filename (no .html)
+
+
+# ─── 4. Screenshot Annotation — overlay caption + step badge on screenshots ─
+screenshot:
+  annotation:
+    enabled: true
+
+    text_overlay:
+      enabled:  true
+      position: "bottom"                                # top | bottom | top-left | top-right | bottom-left | bottom-right
+
+      # Placeholders supported in `content` and `subtitle`:
+      #   {step_title}, {step_number}, {status}, {timestamp}, {test_id}, {phase}
+      content:  "{step_title}"
+      subtitle: "{timestamp}"
+
+      font_size:          18
+      subtitle_font_size: 13
+
+      # RGB tuples (Tailwind zinc palette by default)
+      bg_color:       [24, 24, 27]
+      text_color:     [250, 250, 250]
+      subtitle_color: [161, 161, 170]
+
+      max_width_ratio:  0.96
+      timestamp_format: "%Y-%m-%d %H:%M"
+
+    step_badge:
+      enabled:  true
+      position: "top-left"                              # corner only: top-left | top-right | bottom-left | bottom-right
+      size:     56                                      # badge height in px (auto-scales by DPI)
+      show_status_icon: true                            # show ✓ / ✗ / ⚠ icon for PASS / FAIL / WARNING

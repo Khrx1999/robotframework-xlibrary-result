@@ -1,0 +1,169 @@
+# ════════════════════════════════════════════════════════════════════════════
+#  pyproject.toml — robotframework-xlibrary-result
+#
+#  Build the package with:
+#      python -m build                # (modern, recommended)
+#  Or the legacy command shown in the README:
+#      python setup.py sdist bdist_wheel
+#
+#  Upload with:
+#      twine upload --verbose dist/*
+# ════════════════════════════════════════════════════════════════════════════
+
+[build-system]
+requires      = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Project metadata (PEP 621)
+# ─────────────────────────────────────────────────────────────────────────────
+[project]
+name        = "robotframework-xlibrary-result"
+version     = "1.0.0"
+description = "HTML report generator for Robot Framework — rich, self-contained reports with API logging, deep-diff, JSON Schema validation, image comparison, and screenshot annotation."
+readme      = "README.md"
+license     = { text = "MIT" }
+requires-python = ">=3.9"
+keywords    = [
+    "robotframework",
+    "robot-framework",
+    "test-automation",
+    "html-report",
+    "api-testing",
+    "screenshot",
+    "json-schema",
+    "test-reporting",
+]
+
+authors = [
+    { name = "Tassana Khrueawan", email = "Tassana.khr@gmail.com" },
+]
+maintainers = [
+    { name = "Tassana Khrueawan", email = "Tassana.khr@gmail.com" },
+]
+
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Framework :: Robot Framework",
+    "Framework :: Robot Framework :: Library",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Software Development :: Testing :: Acceptance",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+# ─── Runtime dependencies ───────────────────────────────────────────────────
+# Robot Framework is a HARD dependency — every module imports
+# `from robot.api.deco import keyword` at top level. Users that don't run
+# inside Robot can still import the class, but @keyword decoration only
+# matters under Robot anyway, so the dep is harmless extra weight.
+dependencies = [
+    "robotframework>=6.0",
+    "Jinja2>=3.0",
+    "MarkupSafe>=2.0",
+    "PyYAML>=6.0",
+    "Pillow>=9.0",
+    "numpy>=1.20",
+    "requests>=2.28",
+]
+
+# ─── Optional feature groups ────────────────────────────────────────────────
+[project.optional-dependencies]
+# Strict JSON-Schema validation. Without this extra, schema_validator.py
+# raises ImportError at validate-time (import is lazy); the rest of the
+# library works fine without it.
+schema = [
+    "jsonschema>=4.0",
+]
+
+# Advanced image-comparison algorithms (template/ORB matching). Default
+# pixel/histogram comparison only needs Pillow + numpy.
+imaging = [
+    "opencv-python>=4.5",
+    "imageio>=2.20",
+]
+
+# Everything bundled for power users.
+all = [
+    "jsonschema>=4.0",
+    "opencv-python>=4.5",
+    "imageio>=2.20",
+]
+
+# Development / packaging toolchain.
+dev = [
+    "build>=1.0",
+    "twine>=4.0",
+    "pytest>=7.0",
+    "ruff>=0.1.0",
+]
+
+# ─── URLs ───────────────────────────────────────────────────────────────────
+[project.urls]
+Homepage      = "https://github.com/Khrx1999/robotframework-xlibrary-result"
+Repository    = "https://github.com/Khrx1999/robotframework-xlibrary-result"
+Documentation = "https://github.com/Khrx1999/robotframework-xlibrary-result#readme"
+Changelog     = "https://github.com/Khrx1999/robotframework-xlibrary-result/blob/main/CHANGELOG.md"
+Issues        = "https://github.com/Khrx1999/robotframework-xlibrary-result/issues"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# setuptools — src layout discovery + non-Python data files
+# ─────────────────────────────────────────────────────────────────────────────
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where   = ["src"]
+include = ["robotframework_xlibrary_result*"]
+exclude = ["tests*", "examples*"]
+
+# Bundle templates, assets, default YAML, and the typed marker into the
+# wheel so that a freshly pip-installed package works out-of-the-box.
+#
+# Note: setuptools < 62 does not support the recursive ``**`` glob in
+# package-data, so we list each subdirectory explicitly. The redundant
+# ``**/*.html`` line below is kept for newer setuptools as defence in
+# depth — listing both is harmless.
+[tool.setuptools.package-data]
+"robotframework_xlibrary_result" = [
+    "py.typed",
+    "defaults/*.yaml",
+    "defaults/*.yml",
+    "templates/*.html",
+    "templates/partials/*.html",
+    "templates/**/*.html",
+    "templates/assets/*.css",
+    "templates/assets/*.js",
+]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tooling — pytest + ruff
+# ─────────────────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths  = ["tests"]
+addopts    = "-ra -q"
+
+[tool.ruff]
+line-length    = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "B", "UP"]
+ignore = [
+    "E501",  # line-length handled by formatter
+    "N802",  # function names — Robot keyword names use UPPER_SNAKE
+    "N803",  # arg names — match Robot keyword conventions
+]

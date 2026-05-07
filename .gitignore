@@ -1,0 +1,58 @@
+# ─── Build artefacts ────────────────────────────────────────────────────────
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+wheels/
+pip-wheel-metadata/
+
+# ─── Python bytecode + caches ──────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+nosetests.xml
+coverage.xml
+
+# ─── Virtual envs ───────────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ─── IDE / Editor ───────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# ─── OS junk ────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Secrets — must never be committed ─────────────────────────────────────
+.pypirc
+.env
+.env.*
+*.pem
+*.key
+
+# ─── Test output ────────────────────────────────────────────────────────────
+output.xml
+log.html
+report.html
+*.png
+*.jpg
+*.jpeg
+test_result*.html
+RESULTS/

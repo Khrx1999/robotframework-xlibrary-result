@@ -1,0 +1,163 @@
+/* ==========================================================================
+ * print.css — Print-friendly styles for HTML reports
+ * --------------------------------------------------------------------------
+ * Hides interactive UI (sidebar, theme toggle, search) and forces all
+ * collapsed steps to expand so reviewers can save the report as PDF
+ * (Cmd/Ctrl-P → Save as PDF) or print to paper for archival.
+ *
+ * Activated automatically by `@media print` — no JS / no opt-in needed.
+ * Users wanting a manual "Export PDF" button can call window.print() from
+ * the report toolbar (see app.js).
+ * ========================================================================== */
+
+@media print {
+  /* ---- Reset background to white for ink savings & a11y contrast ---- */
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  /* ---- Hide UI chrome that has no meaning on paper ---- */
+  /* `button[onclick]` covers expand/collapse chevrons and toggle buttons,
+     so we don't need separate selectors for them. */
+  .sticky-header,
+  .filter-btn,
+  .theme-toggle,
+  .fab-top,
+  .sidebar,
+  .search-bar,
+  .diff-mode,           /* mode toggle buttons (Table / JSON / Inline) */
+  button[onclick],      /* any onclick button — meaningless when printed */
+  .modal,               /* image modal overlay */
+  #imageModal,
+  [id^="imageModal_"],
+  .copy-btn {           /* copy-to-clipboard buttons */
+    display: none !important;
+  }
+
+  /* ---- Expand every collapsible body so content prints ---- */
+  /* `details` doesn't need [open] override — overflow:visible + display:block
+     forces content to render even when collapsed. */
+  .sbody,
+  .sbody.expanded,
+  .li-body,
+  .li-card,
+  details {
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  details > summary {
+    list-style: none;
+    cursor: default;
+  }
+
+  /* ---- Layout: full-width content (sidebar removed) ---- */
+  .step-area,
+  main,
+  .report-container,
+  .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* ---- Page break hints for paginated output ---- */
+  .scard,
+  .step-card,
+  .api-error-card,
+  table {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  h1, h2, h3 {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .results-table-wrap {
+    page-break-before: auto;
+  }
+
+  /* ---- Links: show URL inline so the printed copy is self-explanatory ---- */
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    color: #555;
+    word-break: break-all;
+  }
+  /* But not for in-page anchors — they're noise on paper */
+  a[href^="#"]::after,
+  a[href^="javascript:"]::after {
+    content: "";
+  }
+
+  /* ---- Force light-mode colors even if dark mode is on ---- */
+  .step-card,
+  .scard,
+  .li-card {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #cccccc !important;
+    box-shadow: none !important;
+  }
+  .pass, .s-badge.pass, .badge-pass {
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+    border: 1px solid #6ee7b7 !important;
+  }
+  .fail, .s-badge.fail, .badge-fail {
+    background: #fef2f2 !important;
+    color: #991b1b !important;
+    border: 1px solid #fca5a5 !important;
+  }
+  .warn, .s-badge.warn, .badge-warn {
+    background: #fffbeb !important;
+    color: #92400e !important;
+    border: 1px solid #fcd34d !important;
+  }
+
+  /* ---- Tables: keep borders visible on paper ---- */
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+  th, td {
+    border: 1px solid #cccccc !important;
+    padding: 4px 8px !important;
+  }
+  thead {
+    background: #f3f4f6 !important;
+  }
+
+  /* ---- Code blocks: enable wrapping; otherwise long URLs/JSON get cut ---- */
+  pre, code, .json-viewer {
+    white-space: pre-wrap !important;
+    word-wrap: break-word !important;
+    word-break: break-word !important;
+    font-size: 9pt;
+    background: #f9fafb !important;
+    color: #111827 !important;
+    border: 1px solid #e5e7eb !important;
+  }
+
+  /* ---- Image comparison: shrink to fit page width ---- */
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+    page-break-inside: avoid;
+  }
+
+  /* ---- Print metadata footer (added via @page) ---- */
+  @page {
+    size: A4;
+    margin: 18mm 14mm;
+  }
+
+  /* ---- Hide any element marked .no-print explicitly ---- */
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,57 @@
+
+            body {
+                @apply font-prompt bg-gray-100 text-gray-800 transition-colors duration-300;
+            }
+            .container {
+                @apply mt-5 p-5;
+            }
+            .card {
+                @apply border-none shadow-md mb-5 transition-colors duration-300 scroll-mt-8;
+            }
+            .footer {
+                @apply mt-10 text-center text-sm text-gray-500 transition-colors duration-300;
+            }
+            pre code {
+                @apply text-sm p-2 bg-gray-800 text-white rounded-md overflow-x-auto;
+            }
+
+            .limited-json-request,
+            .language-json,
+            .language-xml,
+            .limited-json-response {
+                max-height: 600px;
+                overflow-y: auto;
+                font-family: 'Courier New', monospace;
+                border-radius: 16px;
+                padding: 10px;
+                box-sizing: border-box;
+                height: 600px;
+            }
+
+            .limited-json-request::-webkit-scrollbar,
+            .limited-json-response::-webkit-scrollbar {
+                width: 6px;
+            }
+            .limited-json-request::-webkit-scrollbar-track,
+            .limited-json-response::-webkit-scrollbar-track {
+                background-color: #555;
+            }
+            .limited-json-request::-webkit-scrollbar-thumb,
+            .limited-json-response::-webkit-scrollbar-thumb {
+                background-color: #888;
+                border-radius: 4px;
+            }
+            .header {
+                @apply transition-colors duration-300;
+            }
+
+            #scrollToResults {
+                @apply hidden fixed bottom-5 right-5 z-50 bg-gray-900 text-white
+                    rounded-full shadow-md flex items-center justify-center
+                    w-10 h-10 transition-all duration-200
+                    hover:bg-gray-800 hover:shadow-lg;
+            }
+
+            #paginationControls .btn {
+                @apply ml-1;
+            }

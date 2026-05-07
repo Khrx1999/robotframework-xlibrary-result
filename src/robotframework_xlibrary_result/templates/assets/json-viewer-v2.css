@@ -1,0 +1,122 @@
+/* ============================================================
+   json-viewer-v2.css — XLibrary Result v2
+   Self-contained styles for the interactive JSON viewer (.jv-*).
+   Requires design-system.css for CSS variable definitions.
+   ============================================================ */
+
+/* ---- JSON Viewer — Light mode (default) ---- */
+.jv {
+  background: #fafafa;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: clip;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 22px;
+}
+
+.jv-hd {
+  background: #f4f4f5;
+  border-bottom: 1px solid var(--border);
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.jv-t  { color: #71717a; font-size: 11px; font-weight: 500; }
+
+.jv-acts { display: flex; gap: 2px; }
+
+.jv-b {
+  background: transparent;
+  color: #71717a;
+  border: none;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: inherit;
+  transition: all 0.1s;
+}
+.jv-b:hover { background: #e4e4e7; color: #3f3f46; }
+
+.jv-ct {
+  overflow-y: auto;
+  padding: 6px 0;
+  max-height: 700px;
+  min-height: 200px;
+}
+.jv-ct::-webkit-scrollbar       { width: 6px; }
+.jv-ct::-webkit-scrollbar-track  { background: #f4f4f5; }
+.jv-ct::-webkit-scrollbar-thumb  { background: #d4d4d8; border-radius: 3px; }
+
+.jv-r { display: flex; align-items: flex-start; padding: 0 12px 0 0; min-height: 22px; }
+.jv-r:hover { background: #f4f4f5; }
+
+.jv-ln {
+  display: inline-block;
+  width: 36px;
+  text-align: right;
+  color: #a1a1aa;
+  padding-right: 10px;
+  user-select: none;
+  border-right: 1px solid #e4e4e7;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.jv-k    { color: #7c3aed; }
+.jv-s    { color: #059669; }
+.jv-n    { color: #d97706; }
+.jv-bool { color: #2563eb; }
+.jv-null { color: #a1a1aa; font-style: italic; }
+.jv-br   { color: #71717a; }
+.jv-co   { color: #a1a1aa; margin: 0 4px; }
+.jv-cm   { color: #a1a1aa; }
+
+/* Indent guides */
+.jv-ind              { border-left: 1px solid; padding-left: 18px; }
+.jv-ind[data-d="0"] { border-left-color: #7c3aed; }
+.jv-ind[data-d="1"] { border-left-color: #2563eb; }
+.jv-ind[data-d="2"] { border-left-color: #059669; }
+.jv-ind[data-d="3"] { border-left-color: #d97706; }
+.jv-ind[data-d="4"] { border-left-color: #db2777; }
+
+/* ---- JSON Viewer — Dark mode overrides ---- */
+html.dark .jv                             { background: #0c0a09; border-color: #27272a; }
+html.dark .jv-hd                          { background: #09090b; border-color: #27272a; }
+html.dark .jv-b:hover                     { background: #18181b; color: #a1a1aa; }
+html.dark .jv-ct::-webkit-scrollbar-track { background: #18181b; }
+html.dark .jv-ct::-webkit-scrollbar-thumb { background: #3f3f46; }
+html.dark .jv-r:hover                     { background: #18181b; }
+html.dark .jv-ln                          { color: #3f3f46; border-right-color: #18181b; }
+html.dark .jv-k    { color: #a78bfa; }
+html.dark .jv-s    { color: #4ade80; }
+html.dark .jv-n    { color: #fb923c; }
+html.dark .jv-bool { color: #60a5fa; }
+html.dark .jv-null { color: #52525b; }
+html.dark .jv-br   { color: #71717a; }
+html.dark .jv-co   { color: #52525b; }
+html.dark .jv-cm   { color: #52525b; }
+
+/* ---- Assert Coverage overlay ---- */
+.jv-asserted {
+  border-left: 3px solid var(--pass) !important;
+  background: color-mix(in srgb, var(--pass) 15%, transparent) !important;
+  border-radius: 2px;
+  margin: 1px 0;
+}
+.jv-asserted .jv-k { color: #4ade80 !important; }
+.jv-unasserted     { opacity: 0.25; filter: grayscale(1); }
+.jv-assert-bdg {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--pass-text);
+  background: var(--pass-bg);
+  border-radius: 3px;
+  padding: 0.1rem 0.4rem;
+}

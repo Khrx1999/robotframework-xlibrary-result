@@ -1,0 +1,37 @@
+# MANIFEST.in — files to include in the source distribution (sdist)
+#
+# Wheel inclusion is driven by [tool.setuptools.package-data] in
+# pyproject.toml. This file is the equivalent for the .tar.gz sdist.
+
+# Top-level docs / metadata
+include README.md
+include LICENSE
+include CHANGELOG.md
+include pyproject.toml
+include setup.py
+include MANIFEST.in
+include requirements.txt
+
+# Package data — bundled defaults, templates, assets, typed marker
+recursive-include src/robotframework_xlibrary_result/defaults *.yaml *.yml
+recursive-include src/robotframework_xlibrary_result/templates *.html
+recursive-include src/robotframework_xlibrary_result/templates/assets *.css *.js
+include src/robotframework_xlibrary_result/py.typed
+
+# Examples — useful as documentation, harmless in sdist
+recursive-include examples *.py *.robot *.md
+
+# Tests — keep them in sdist so users can verify on their machine
+recursive-include tests *.py
+
+# Exclusions
+global-exclude *.pyc
+global-exclude *.pyo
+global-exclude __pycache__
+global-exclude .DS_Store
+prune **/__pycache__
+prune .git
+prune .github
+prune dist
+prune build
+prune *.egg-info

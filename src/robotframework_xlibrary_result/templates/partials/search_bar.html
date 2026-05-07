@@ -1,0 +1,14 @@
+{# partials/search_bar.html — Filter toolbar above results table #}
+
+<div class="toolbar">
+    <div class="search-wrapper">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input type="text" class="search-input" placeholder="Search test cases…"
+               oninput="filterTbl(this.value)">
+    </div>
+    <button class="filter-btn active" onclick="filterSt('all',this)">All</button>
+    <button class="filter-btn"        onclick="filterSt('pass',this)">Pass</button>
+    <button class="filter-btn"        onclick="filterSt('fail',this)">Fail</button>
+</div>

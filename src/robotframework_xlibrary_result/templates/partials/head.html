@@ -1,0 +1,41 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ title }}</title>
+
+{# All asset content below comes from repo files (templates/assets/*.css|*.js)
+   loaded via TemplateEngine.load_asset(). It is trusted-by-construction —
+   uses | safe to bypass autoescape. NEVER apply | safe to test data, API
+   responses, or user-controlled values. #}
+
+<style>
+{{ design_system_css | safe }}
+</style>
+
+<style>
+{{ components_css | safe }}
+</style>
+
+<style>
+{{ json_viewer_v2_css | safe }}
+</style>
+
+{% if print_css %}
+<style media="print">
+{{ print_css | safe }}
+</style>
+{% endif %}
+
+{% if json_viewer_v2_js %}
+<script>{{ json_viewer_v2_js | safe }}</script>
+{% endif %}
+
+{# Legacy fallback — used when older html_generator passes css/js directly #}
+{% if css and not design_system_css %}
+<style>{{ css | safe }}</style>
+{% endif %}
+{% if json_viewer_css and not json_viewer_v2_css %}
+<style>{{ json_viewer_css | safe }}</style>
+{% endif %}
+{% if json_viewer_js and not json_viewer_v2_js %}
+<script>{{ json_viewer_js | safe }}</script>
+{% endif %}
