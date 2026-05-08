@@ -270,3 +270,128 @@ def test_template_engine_can_load_bundled_templates():
     assert engine._env.get_template("base.html") is not None
     assert engine._env.get_template("partials/footer.html") is not None
     assert engine._env.get_template("partials/header.html") is not None
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Load Report Config — Robot Framework keyword on the XLibraryResult class
+# ─────────────────────────────────────────────────────────────────────────────
+
+def test_load_report_config_keyword_is_callable_from_python(tmp_path):
+    """The Robot keyword ``Load Report Config`` is callable directly from
+    Python (Robot decorators are no-ops outside a Robot run). It must
+    return a fully-resolved config dict by walking up from search_path
+    and falling back to the bundled defaults when no project YAML is found.
+    """
+    from robotframework_xlibrary_result import XLibraryResult
+
+    xr = XLibraryResult()
+    cfg = xr.load_report_config(str(tmp_path))
+
+    # Top-level structure
+    assert isinstance(cfg, dict)
+    for top_key in ("project", "tool", "footer", "report", "screenshot"):
+        assert top_key in cfg, f"missing key: {top_key}"
+
+    # Bundled YAML fallback values
+    assert cfg["tool"]["name"] == "XLibrary Result"
+    assert cfg["project"]["name"] == "Your Project"
+    # {year} placeholder must be expanded
+    assert "{year}" not in cfg["footer"]["copyright"]
+
+
+def test_load_report_config_picks_up_project_yaml(tmp_path):
+    """When a project ships its own CONFIG/REPORT_CONFIG/report.yaml, the
+    keyword must walk up from the test path and pick it up."""
+    from robotframework_xlibrary_result import XLibraryResult
+
+    project_yaml = tmp_path / "CONFIG" / "REPORT_CONFIG" / "report.yaml"
+    project_yaml.parent.mkdir(parents=True)
+    project_yaml.write_text(
+        'project:\n'
+        '  name: "Customer Project"\n'
+        'tool:\n'
+        '  version: "v9.9.9"\n',
+        encoding="utf-8",
+    )
+
+    # Pretend a test file lives inside tmp_path/tests/...
+    test_file = tmp_path / "tests" / "suite.robot"
+    test_file.parent.mkdir()
+    test_file.touch()
+
+    xr = XLibraryResult()
+    cfg = xr.load_report_config(str(test_file))
+
+    # Override values from the project YAML
+    assert cfg["project"]["name"] == "Customer Project"
+    assert cfg["tool"]["version"] == "v9.9.9"
+    # Unspecified keys still come from defaults
+    assert cfg["tool"]["name"] == "XLibrary Result"
+
+
+def test_load_report_config_keyword_decorator_attached():
+    """The ``@keyword("Load Report Config")`` decorator must register the
+    Robot keyword name on the method — Robot Framework relies on the
+    ``robot_name`` attribute to expose it as a callable keyword."""
+    from robotframework_xlibrary_result import XLibraryResult
+
+    method = XLibraryResult.load_report_config
+    assert getattr(method, "robot_name", None) == "Load Report Config", (
+        f"@keyword decorator missing or wrong name: {getattr(method, 'robot_name', None)!r}"
+    )
+
+
+def test_load_report_config_accepts_explicit_yaml_path(tmp_path):
+    """Mode 1 — when search_path points directly at a .yaml file, the
+    keyword must load that file in place of the walk-up search."""
+    from robotframework_xlibrary_result import XLibraryResult
+
+    # Create a YAML at an arbitrary location (NOT under CONFIG/REPORT_CONFIG/)
+    custom_yaml = tmp_path / "anywhere" / "my-report.yaml"
+    custom_yaml.parent.mkdir()
+    custom_yaml.write_text(
+        'project:\n'
+        '  name: "Direct Path Project"\n'
+        'tool:\n'
+        '  version: "vEXPLICIT"\n'
+        'report:\n'
+        '  filename: "explicit_report"\n',
+        encoding="utf-8",
+    )
+
+    xr = XLibraryResult()
+    cfg = xr.load_report_config(str(custom_yaml))
+
+    # Values from the explicit YAML
+    assert cfg["project"]["name"] == "Direct Path Project"
+    assert cfg["tool"]["version"] == "vEXPLICIT"
+    assert cfg["report"]["filename"] == "explicit_report"
+    # Defaults still merged for missing keys
+    assert cfg["tool"]["name"] == "XLibrary Result"
+
+
+def test_load_report_config_explicit_path_works_with_yml_extension(tmp_path):
+    """The ``.yml`` extension is also accepted (not just ``.yaml``)."""
+    from robotframework_xlibrary_result import XLibraryResult
+
+    custom_yml = tmp_path / "config.yml"
+    custom_yml.write_text(
+        'tool:\n  version: "v-from-yml"\n', encoding="utf-8"
+    )
+
+    xr = XLibraryResult()
+    cfg = xr.load_report_config(str(custom_yml))
+    assert cfg["tool"]["version"] == "v-from-yml"
+
+
+def test_load_report_config_nonexistent_yaml_falls_back(tmp_path):
+    """If search_path looks like a YAML path but the file doesn't exist,
+    treat it as a regular folder/file path → walk-up → bundled fallback."""
+    from robotframework_xlibrary_result import XLibraryResult
+
+    fake_yaml = tmp_path / "ghost.yaml"  # never created
+    xr = XLibraryResult()
+    cfg = xr.load_report_config(str(fake_yaml))
+    # Bundled defaults take over
+    assert cfg["tool"]["name"] == "XLibrary Result"
+    assert cfg["project"]["name"] == "Your Project"

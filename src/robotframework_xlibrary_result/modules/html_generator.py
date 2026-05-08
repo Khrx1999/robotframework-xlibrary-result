@@ -21,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from robot.api.deco import keyword
+from robot.api.deco import keyword  # pyright: ignore[reportMissingImports]
 
 from ..errors import ErrorMessages as EM, ReportGenerationError, FileOperationError
 from ..template_engine import TemplateEngine
@@ -236,7 +236,7 @@ class HtmlGenerator:
     def _get_rf_version() -> str:
         """Return the installed Robot Framework version string."""
         try:
-            from robot.version import VERSION
+            from robot.version import VERSION  # pyright: ignore[reportMissingImports]
             return VERSION
         except Exception:
             return "N/A"
@@ -428,8 +428,11 @@ class HtmlGenerator:
         metrics = self._compute_metrics(single_execution_results)
         steps_by_tc = self._group_steps_by_tc(step_only)
 
-        single_test_data = {"TEST_CASES": []}
-        if "TEST_CASES" in test_data:
+        single_test_data: dict[str, Any] = {"TEST_CASES": []}
+        # Guard against None — keyword signature allows test_data=None and
+        # docstring advertises it. Without this guard we'd crash with
+        # "argument of type 'NoneType' is not iterable" inside Suite Teardown.
+        if test_data and "TEST_CASES" in test_data:
             for tc in test_data["TEST_CASES"]:
                 if tc.get("TEST_CASE_ID") == test_case_id:
                     single_test_data["TEST_CASES"].append(tc)
@@ -453,14 +456,41 @@ class HtmlGenerator:
             steps_by_tc=steps_by_tc,
         )
 
-        attempt = 0
-        while attempt < max_retries:
+        # Atomic write: same pattern as write_steps_to_html. Without this,
+        # a crash mid-write left a half-corrupted per-TC report on disk and
+        # the caller had no idea (the loop just `break`-ed without raising).
+        last_error: Exception | None = None
+        for attempt in range(1, max_retries + 1):
+            tmp_path = f"{file_path}.tmp.{os.getpid()}"
             try:
-                with open(file_path, "w", encoding="utf-8") as fh:
+                with open(tmp_path, "w", encoding="utf-8") as fh:
                     fh.write(updated_content)
+                    fh.flush()
+                    try:
+                        os.fsync(fh.fileno())
+                    except (OSError, AttributeError):
+                        pass
+                os.replace(tmp_path, file_path)
+                last_error = None
                 break
-            except Exception as e:
-                attempt += 1
+            except OSError as e:
+                last_error = e
                 logging.error(
                     EM.REPORT_WRITE_FAILED.format(attempts=attempt, path=file_path)
+                    + f" — {type(e).__name__}: {e}"
                 )
+                try:
+                    if os.path.exists(tmp_path):
+                        os.remove(tmp_path)
+                except OSError:
+                    pass
+                if attempt < max_retries:
+                    time.sleep(0.1 * (2 ** (attempt - 1)))
+
+        if last_error is not None:
+            raise ReportGenerationError(
+                EM.REPORT_WRITE_FAILED.format(
+                    attempts=max_retries, path=file_path
+                ),
+                details={"file_path": file_path, "cause": str(last_error)},
+            ) from last_error

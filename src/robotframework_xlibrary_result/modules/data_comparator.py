@@ -45,7 +45,7 @@ from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Callable
 
-from robot.api.deco import keyword
+from robot.api.deco import keyword  # pyright: ignore[reportMissingImports]
 
 from ..errors import ErrorMessages as EM
 from ..filters import DIFF_VIEWER_INLINE_CSS, render_diff_viewer, render_json_viewer, render_list_diff_viewer
@@ -275,6 +275,7 @@ class DataComparator:
                 ignore_paths=ignore_paths,
                 ignore_none=ignore_none,
                 ignore_type=ignore_type,
+                ignore_case=ignore_case,
             )
 
             if not temp_diff:
@@ -323,6 +324,7 @@ class DataComparator:
                             ignore_paths,
                             ignore_none,
                             ignore_type,
+                            ignore_case,
                         ): index
                         for index, exp_data in enumerate(expected_list)
                     }
@@ -387,6 +389,7 @@ class DataComparator:
                         ignore_paths=ignore_paths,
                         ignore_none=ignore_none,
                         ignore_type=ignore_type,
+                        ignore_case=ignore_case,
                     )
                     if temp_diff:
                         differences.append((index, temp_diff))
@@ -587,6 +590,7 @@ class DataComparator:
                     ignore_paths=ignore_paths,
                     ignore_none=ignore_none,
                     ignore_type=ignore_type,
+                    ignore_case=ignore_case,
                 )
             elif comparison_type == "lists_of_lists":
                 self._compare_lists(
@@ -873,7 +877,7 @@ class DataComparator:
     # Private: core comparison logic
     # ------------------------------------------------------------------
 
-    def _compare_single_dict(self, actual_data: dict[str, Any], exp_data: dict[str, Any], ignore_fields: list[str], ignore_paths: list[str], ignore_none: bool, ignore_type: bool) -> list[tuple[str, Any, Any]]:
+    def _compare_single_dict(self, actual_data: dict[str, Any], exp_data: dict[str, Any], ignore_fields: list[str], ignore_paths: list[str], ignore_none: bool, ignore_type: bool, ignore_case: bool = False) -> list[tuple[str, Any, Any]]:
         """Run _compare_dicts in a thread-pool context; returns diff list."""
         temp_diff = []
         self._compare_dicts(
@@ -885,6 +889,7 @@ class DataComparator:
             ignore_paths=ignore_paths,
             ignore_none=ignore_none,
             ignore_type=ignore_type,
+            ignore_case=ignore_case,
         )
         return temp_diff
 
@@ -922,9 +927,24 @@ class DataComparator:
         else:
             return actual_value == expected_value
 
+    @staticmethod
+    def _path_is_ignored(candidate: str, ignore_paths: list[str]) -> bool:
+        """Return True if *candidate* matches any entry in *ignore_paths*.
+
+        Boundary-aware: ``ignore_paths=["name"]`` skips ``name`` and ``name.first``
+        and ``name[0]`` — but NOT ``name2`` or ``nameSuffix``. The previous
+        ``startswith`` implementation silently dropped sibling keys whose name
+        merely shared a prefix with the ignored path, producing false PASS results.
+        """
+        for ip in ignore_paths:
+            if candidate == ip or candidate.startswith(ip + ".") or candidate.startswith(ip + "["):
+                return True
+        return False
+
     def _compare_dicts(
         self, actual: dict[str, Any], expected: dict[str, Any], differences: list[tuple[str, Any, Any]], path: str = "",
-        ignore_fields: list[str] | None = None, ignore_paths: list[str] | None = None, ignore_none: bool = True, ignore_type: bool = False
+        ignore_fields: list[str] | None = None, ignore_paths: list[str] | None = None, ignore_none: bool = True, ignore_type: bool = False,
+        ignore_case: bool = False,
     ) -> None:
         """Recursively compare two dicts, appending (path, expected, actual) tuples to differences."""
         if ignore_fields is None:
@@ -939,7 +959,7 @@ class DataComparator:
 
             if key in ignore_fields:
                 continue
-            if any(new_path.startswith(ip) for ip in ignore_paths):
+            if self._path_is_ignored(new_path, ignore_paths):
                 continue
 
             if key not in actual:
@@ -959,14 +979,16 @@ class DataComparator:
                 self._compare_dicts(
                     a_val, e_val, differences, new_path,
                     ignore_fields, ignore_paths, ignore_none, ignore_type,
+                    ignore_case=ignore_case,
                 )
             elif isinstance(a_val, list) and isinstance(e_val, list):
                 self._compare_lists(
                     a_val, e_val, differences, new_path,
                     ignore_fields, ignore_paths, ignore_none=ignore_none, ignore_type=ignore_type,
+                    ignore_case=ignore_case,
                 )
             else:
-                if not self._compare_values(a_val, e_val, ignore_type=ignore_type):
+                if not self._compare_values(a_val, e_val, ignore_type=ignore_type, ignore_case=ignore_case):
                     differences.append((new_path, e_val, a_val))
 
     def _compare_lists(
@@ -1002,9 +1024,18 @@ class DataComparator:
         if max_depth is not None and current_depth >= max_depth:
             return
 
+        # When the two lists differ in length, the divergence is acceptable
+        # ONLY if every "extra" index is in ignore_idx_set. Otherwise the
+        # remaining elements would be silently dropped from comparison —
+        # a textbook silent failure (PASS for missing data). Previous code
+        # always failed here regardless of ignore_indexes; new code respects it.
         if len(actual_list) != len(expected_list):
-            differences.append((path, expected_list, actual_list))
-            return
+            shorter = min(len(actual_list), len(expected_list))
+            longer = max(len(actual_list), len(expected_list))
+            extra_indexes = set(range(shorter, longer))
+            if not extra_indexes.issubset(ignore_idx_set):
+                differences.append((path, expected_list, actual_list))
+                return
 
         for i, (e_val, a_val) in enumerate(zip(expected_list, actual_list)):
             if i in ignore_idx_set:
@@ -1019,6 +1050,7 @@ class DataComparator:
                 self._compare_dicts(
                     a_val, e_val, differences, new_path,
                     ignore_fields, ignore_paths, ignore_none, ignore_type,
+                    ignore_case=ignore_case,
                 )
             elif isinstance(e_val, list) and isinstance(a_val, list):
                 self._compare_lists(
@@ -1047,7 +1079,7 @@ class DataComparator:
         diff viewers in both reports. Silently no-ops outside Robot context.
         """
         try:
-            from robot.api import logger as robot_logger  # noqa: PLC0415
+            from robot.api import logger as robot_logger  # noqa: PLC0415  # pyright: ignore[reportMissingImports]
 
             icon = "✓" if result == "PASS" else "✗"
             summary = f"{icon} [{result}] {step_title}"

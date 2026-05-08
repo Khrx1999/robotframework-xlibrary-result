@@ -23,7 +23,7 @@ project:
 tool:
   name:         "XLibrary Result"
   abbreviation: "XR"
-  version:      "v1.0.0"
+  version:      "v1.0.1"
 
 footer:
   powered_by: "Powered by Robot Framework"

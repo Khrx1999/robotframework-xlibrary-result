@@ -40,7 +40,7 @@ import logging
 from typing import Any, Callable, Optional
 from xml.dom import minidom
 
-from robot.api.deco import keyword
+from robot.api.deco import keyword  # pyright: ignore[reportMissingImports]  # pyright: ignore[reportMissingImports]
 
 from ..errors import ErrorMessages as EM, ApiLoggingError
 from ..filters import render_json_viewer

@@ -23,7 +23,7 @@ custom keywords / Python utilities don't need to dig into submodules.
 from __future__ import annotations
 
 # Public version — keep in sync with pyproject.toml [project.version]
-__version__: str = "1.0.0"
+__version__: str = "1.0.1"
 
 # ─── Main library entry point (Robot Framework keyword class) ───────────────
 from .XLibraryResult import XLibraryResult

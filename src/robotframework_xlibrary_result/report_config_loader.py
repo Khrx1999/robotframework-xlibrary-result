@@ -36,7 +36,7 @@ DEFAULT_CONFIG = {
     "tool": {
         "name": "XLibrary Result",
         "abbreviation": "XR",
-        "version": "v1.0.0",
+        "version": "v1.0.1",
     },
     "footer": {
         "powered_by": "Powered by Robot Framework",
@@ -115,7 +115,7 @@ def load_report_config(test_file_path):
 
     # Resolve logo (URL passthrough, local file → base64)
     if "project" in config:
-        project_root = config_path.parent.parent.parent if config_path else Path(test_file_path).resolve().parent
+        project_root = _resolve_project_root(config_path, test_file_path)
         config["project"]["logo_src"] = resolve_logo(
             config["project"].get("logo", ""), project_root
         )
@@ -123,12 +123,48 @@ def load_report_config(test_file_path):
     return config
 
 
-def _find_report_yaml(test_file_path):
-    """Walk up from test_file_path to find CONFIG/REPORT_CONFIG/report.yaml."""
-    search_path = Path(test_file_path).resolve()
-    if search_path.is_file():
-        search_path = search_path.parent
+def _resolve_project_root(config_path, test_file_path):
+    """Pick the directory used to resolve relative ``project.logo`` paths.
 
+    - When ``config_path`` lives at ``<root>/CONFIG/REPORT_CONFIG/report.yaml``
+      (the conventional walk-up layout), the project root is three levels up.
+    - When ``config_path`` is anywhere else (explicit YAML mode, or the
+      bundled defaults), use the YAML's own directory as the anchor.
+    - Fallback: the test file's parent directory, then ``cwd``.
+    """
+    if config_path:
+        parent = config_path.parent
+        if parent.name == "REPORT_CONFIG" and parent.parent.name == "CONFIG":
+            return parent.parent.parent
+        return parent
+    if test_file_path:
+        return Path(test_file_path).resolve().parent
+    return Path.cwd()
+
+
+def _find_report_yaml(test_file_path):
+    """Resolve a config-YAML location.
+
+    Two modes:
+
+    1. **Explicit YAML path** — when *test_file_path* points to an existing
+       file with a ``.yaml`` or ``.yml`` extension, return it directly. This
+       lets callers do ``Load Report Config /path/to/my-config.yaml`` to
+       skip the project walk-up entirely.
+    2. **Walk-up mode** (default) — treat *test_file_path* as a test file
+       or project directory and walk up to 10 levels looking for
+       ``CONFIG/REPORT_CONFIG/report.yaml``.
+
+    Returns the resolved ``Path`` or ``None`` when nothing matches.
+    """
+    p = Path(test_file_path).resolve()
+
+    # Mode 1 — explicit YAML file
+    if p.is_file() and p.suffix.lower() in (".yaml", ".yml"):
+        return p
+
+    # Mode 2 — walk up looking for CONFIG/REPORT_CONFIG/report.yaml
+    search_path = p.parent if p.is_file() else p
     for _ in range(10):  # Max 10 levels up
         candidate = search_path / "CONFIG" / "REPORT_CONFIG" / "report.yaml"
         if candidate.exists():

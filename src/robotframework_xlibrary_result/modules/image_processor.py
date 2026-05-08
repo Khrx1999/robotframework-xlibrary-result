@@ -44,7 +44,7 @@ from urllib.parse import urlparse
 import numpy as np
 import requests
 from PIL import Image, ImageDraw, ImageFont, ImageFile
-from robot.api.deco import keyword
+from robot.api.deco import keyword  # pyright: ignore[reportMissingImports]
 
 from ..errors import ErrorMessages as EM, ImageComparisonError
 
@@ -339,18 +339,20 @@ class ImageProcessor:
 
         Priority (same as XLibraryResult._get_base_directory):
         1. Registered callback (typically XLibraryResult._get_base_directory)
-        2. ${OUTPUT_DIR} from Robot Framework
+        2. ${OUTPUT DIR} from Robot Framework
         3. Current working directory (fallback)
         """
         if self._get_base_dir_cb is not None:
             return self._get_base_dir_cb()
 
-        # Try Robot Framework OUTPUT_DIR
+        # Try Robot Framework ${OUTPUT DIR} — note the SPACE: this is the real
+        # Robot variable name. The underscore form ${OUTPUT_DIR} does not exist
+        # and silently returns None, which used to drop us into the cwd fallback.
         try:
-            from robot.libraries.BuiltIn import BuiltIn
-            output_dir = BuiltIn().get_variable_value('${OUTPUT_DIR}')
+            from robot.libraries.BuiltIn import BuiltIn  # pyright: ignore[reportMissingImports]
+            output_dir = BuiltIn().get_variable_value('${OUTPUT DIR}')
             if output_dir:
-                logging.info(f"✓ Using Robot Framework OUTPUT_DIR: {output_dir}")
+                logging.info(f"✓ Using Robot Framework ${{OUTPUT DIR}}: {output_dir}")
                 return output_dir
         except Exception:
             pass

@@ -32,7 +32,7 @@ import logging
 from collections import defaultdict
 from typing import Any, Callable, Optional
 
-from robot.api.deco import keyword
+from robot.api.deco import keyword  # pyright: ignore[reportMissingImports]
 
 from ..errors import ErrorMessages as EM, SchemaValidationError
 from ..utils.formatters import escape_html, get_python_type_name

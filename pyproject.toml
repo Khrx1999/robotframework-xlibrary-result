@@ -19,7 +19,7 @@ build-backend = "setuptools.build_meta"
 # ─────────────────────────────────────────────────────────────────────────────
 [project]
 name        = "robotframework-xlibrary-result"
-version     = "1.0.0"
+version     = "1.0.1"
 description = "HTML report generator for Robot Framework — rich, self-contained reports with API logging, deep-diff, JSON Schema validation, image comparison, and screenshot annotation."
 readme      = "README.md"
 license     = { text = "MIT" }
@@ -74,7 +74,7 @@ dependencies = [
     "Jinja2>=3.0",
     "MarkupSafe>=2.0",
     "PyYAML>=6.0",
-    "Pillow>=9.0",
+    "Pillow>=9.4",
     "numpy>=1.20",
     "requests>=2.28",
 ]

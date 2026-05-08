@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from robot.api.deco import keyword
+from robot.api.deco import keyword  # pyright: ignore[reportMissingImports]
 
 from .modules.step_logger import StepLogger
 from .modules.html_generator import HtmlGenerator
@@ -105,11 +105,57 @@ class XLibraryResult:
         if self.report_file_path:
             return os.path.dirname(self.report_file_path)
         try:
-            from robot.libraries.BuiltIn import BuiltIn
+            from robot.libraries.BuiltIn import BuiltIn  # pyright: ignore[reportMissingImports]
             output_dir = BuiltIn().get_variable_value("${OUTPUT DIR}")
             return output_dir if output_dir else "."
         except Exception:
             return "."
+
+    @keyword("Load Report Config")
+    def load_report_config(self, search_path: str | None = None) -> dict[str, Any]:
+        """
+        ***| Description |***
+        - โหลด report config จาก YAML — รองรับ 3 modes (resolve ตามลำดับ):
+          1. **Explicit YAML path** — ถ้า ``search_path`` เป็นไฟล์ ``.yaml`` /
+             ``.yml`` ที่มีจริง → load ไฟล์นั้นตรง ๆ
+          2. **Walk-up** — ถ้า ``search_path`` เป็น test file หรือโฟลเดอร์
+             → walk ขึ้นไปหา ``CONFIG/REPORT_CONFIG/report.yaml`` (ลึก 10 ระดับ)
+          3. **Bundled fallback** — ไม่พบทั้งสองอย่าง → ใช้
+             ``defaults/report.yaml`` ที่ฝังมากับ package
+        - Missing keys ถูกเติมจาก ``DEFAULT_CONFIG`` อัตโนมัติ → caller ไม่ต้องเช็ค None
+        - ถ้าไม่ระบุ ``search_path`` → ใช้ ``${SUITE SOURCE}`` ของ Robot (หรือ ``cwd``
+          เมื่อรันนอก Robot context)
+
+        ***| Example |***
+        | # Mode 2 — walk up จาก test file หา CONFIG/REPORT_CONFIG/report.yaml |
+        | *`${REPORT_CONFIG}=`* | *`Load Report Config`* | *`${SUITE SOURCE}`* |
+        | # Mode 3 — bundled defaults (ไม่ส่ง argument) |
+        | *`${REPORT_CONFIG}=`* | *`Load Report Config`* |
+        | # Mode 1 — explicit YAML path (จะอยู่ที่ใดก็ได้) |
+        | *`${REPORT_CONFIG}=`* | *`Load Report Config`* | *`${EXECDIR}/config/report.yaml`* |
+        | # \\\\ ใช้ค่าจาก config |
+        | *`${OUTPUT_NAME}=`*   | *`Set Variable`* | *`${REPORT_CONFIG}[report][filename]`* |
+        | *`${LOGO_SRC}=`*      | *`Set Variable`* | *`${REPORT_CONFIG}[project][logo_src]`* |
+
+        ***| Parameters |***
+        - **`search_path`** *(optional)*:
+          - path ของไฟล์ ``.yaml``/``.yml`` ที่มีจริง → load ตรง ๆ (Mode 1)
+          - path ของ test file หรือโฟลเดอร์ → walk-up (Mode 2)
+          - ไม่ส่ง → ใช้ ``${SUITE SOURCE}`` ของ Robot → ถ้าไม่ใช่ Robot ใช้ ``cwd``
+            → fallback ลง bundled defaults
+        """
+        from .report_config_loader import load_report_config as _load
+
+        if not search_path:
+            try:
+                from robot.libraries.BuiltIn import BuiltIn  # pyright: ignore[reportMissingImports]
+                search_path = BuiltIn().get_variable_value("${SUITE SOURCE}")
+            except Exception:
+                search_path = None
+        if not search_path:
+            search_path = os.getcwd()
+
+        return _load(search_path)
 
 
     @keyword("Setup Generate HTML Report")

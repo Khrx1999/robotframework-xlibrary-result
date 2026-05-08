@@ -22,7 +22,7 @@ import time
 
 from typing import Any
 
-from robot.api.deco import keyword
+from robot.api.deco import keyword  # pyright: ignore[reportMissingImports]
 
 from ..filters import render_json_viewer
 from ..utils.formatters import escape_html
@@ -263,7 +263,7 @@ class StepLogger:
                         ).lower()
                         if "flutter" in automation_name:
                             try:
-                                from robot.libraries.BuiltIn import BuiltIn
+                                from robot.libraries.BuiltIn import BuiltIn  # pyright: ignore[reportMissingImports]
                                 builtin = BuiltIn()
                                 flutter_lib = builtin.get_library_instance(
                                     "AppiumFlutterLibrary"
@@ -376,7 +376,7 @@ class StepLogger:
                     logging.error(f"Traceback: {traceback.format_exc()}")
 
                     try:
-                        from robot.libraries.BuiltIn import BuiltIn
+                        from robot.libraries.BuiltIn import BuiltIn  # pyright: ignore[reportMissingImports]
                         builtin = BuiltIn()
                         flutter_lib = builtin.get_library_instance("AppiumFlutterLibrary")
                         if flutter_lib:
@@ -423,7 +423,7 @@ class StepLogger:
                     # browser viewport, independent of which monitor the browser
                     # is displayed on (fixes multi-monitor screenshot bug).
                     try:
-                        from robot.libraries.BuiltIn import BuiltIn
+                        from robot.libraries.BuiltIn import BuiltIn  # pyright: ignore[reportMissingImports]
                         builtin = BuiltIn()
                         browser_lib = builtin.get_library_instance("Browser")
                         if browser_lib is None:
@@ -712,7 +712,7 @@ class StepLogger:
                 # browser viewport, independent of which monitor the browser
                 # is displayed on (fixes multi-monitor screenshot bug).
                 try:
-                    from robot.libraries.BuiltIn import BuiltIn
+                    from robot.libraries.BuiltIn import BuiltIn  # pyright: ignore[reportMissingImports]
                     builtin = BuiltIn()
                     browser_lib = builtin.get_library_instance("Browser")
                     if browser_lib is None:
